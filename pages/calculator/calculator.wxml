@@ -2,7 +2,12 @@
 <view class="container">
   <!-- 加载中 -->
   <view class="loading-container" wx:if="{{loading}}">
-    <loading>加载中...</loading>
+    <text>加载中...</text>
+  </view>
+
+  <view class="card" wx:elif="{{errorText}}">
+    <text>{{errorText}}</text>
+    <button wx:if="{{fundCode}}" bindtap="onRetry">重新加载</button>
   </view>
 
   <!-- 计算器 -->
@@ -12,11 +17,12 @@
       <view class="fund-info">
         <view class="fund-name">{{fundInfo.name}}</view>
         <view class="fund-nav">
-          <text class="label">当前净值：</text>
-          <text class="value">{{formatNumber(currentNav, 4)}}</text>
+          <text class="label">{{navLabel}}：</text>
+          <text class="value">{{navText}}</text>
         </view>
         <view class="fund-time text-secondary">
-          {{fundInfo.valuationTime || fundInfo.navDate}}
+          {{quoteTime}}
+          <button wx:if="{{!currentNav}}" size="mini" bindtap="onRetry">净值缺失，重新加载</button>
         </view>
       </view>
     </view>
@@ -51,11 +57,15 @@
     <!-- 计算结果 -->
     <view class="card result-card">
       <view class="card-title">收益详情</view>
+      <view class="result-item">
+        <view class="result-label">持仓成本</view>
+        <view class="result-value">¥{{costValue}}</view>
+      </view>
       
       <view class="result-item">
         <view class="result-label">当前市值</view>
         <view class="result-value text-xl font-bold">
-          ¥{{formatNumber(marketValue, 2)}}
+          ¥{{marketValue}}
         </view>
       </view>
 
@@ -63,15 +73,15 @@
 
       <view class="result-item">
         <view class="result-label">持仓收益</view>
-        <view class="result-value text-xl font-bold {{getChangeClass(profit)}}">
-          {{formatPercent(profitRate)}}
+        <view class="result-value text-xl font-bold {{changeClass}}">
+          {{profitRate}}
         </view>
       </view>
 
       <view class="result-item">
         <view class="result-label">收益金额</view>
-        <view class="result-value text-lg font-bold {{getChangeClass(profit)}}">
-          ¥{{formatNumber(profit, 2)}}
+        <view class="result-value text-lg font-bold {{changeClass}}">
+          ¥{{profit}}
         </view>
       </view>
     </view>
